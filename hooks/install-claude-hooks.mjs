@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fwd = (p) => p.replace(/\\/g, "/");
-const HOOKS = [  // [event, script]
+const HOOKS = [  // [event, script, optional matcher: the tool names a hook applies to]
   ["Stop", "claude-stop-own-work.mjs"],
 ];
 const USAGE = "Usage: node install-claude-hooks.mjs [--uninstall]";
@@ -68,7 +68,7 @@ if (uninstall) {
   if (changed && Object.keys(settings.hooks).length === 0) delete settings.hooks;
 } else {
   settings.hooks ??= {};
-  for (const [event, script] of HOOKS) {
+  for (const [event, script, matcher] of HOOKS) {
     const command = `"${fwd(process.execPath)}" "${fwd(path.join(here, script))}"`;
     const groups = (settings.hooks[event] ??= []);
     let found = false;
@@ -76,9 +76,13 @@ if (uninstall) {
       if (isKitHook(h, script)) {
         found = true;
         if (h.command !== command) { h.command = command; changed = true; }
+        if (matcher && g.matcher !== matcher && g.hooks.length === 1) { g.matcher = matcher; changed = true; } // never re-scope a group shared with other hooks
       }
     }
-    if (!found) { groups.push({ hooks: [{ type: "command", command, timeout: 60 }] }); changed = true; }
+    if (!found) {
+      groups.push({ ...(matcher && { matcher }), hooks: [{ type: "command", command, timeout: 60 }] });
+      changed = true;
+    }
   }
 }
 

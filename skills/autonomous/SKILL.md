@@ -52,6 +52,9 @@ nothing important lives only in a conversation) holds in a project with the kit 
 | Context every agent reads first | `AGENT_CONTEXT.md` | `work/AGENT_CONTEXT.md` for lessons and examples; standing rules live in `AGENTS.md` (protected: edit through the support lane) |
 | The user's corrections in their own words, append only | `DECISIONS.md` | `work/DECISIONS.md` |
 
+Rewrite the state file in full at each milestone, and again before the context runs out (above about 85 percent),
+so a compaction loses nothing.
+
 `AGENTS.md` and `AGENT_CONTEXT.md` stay separate on purpose: standing rules change rarely and are guarded; lessons
 change during the work. While subagents run, keep working on queue rows that do not depend on them (the "Stay
 productive while subagents work" rule). In Claude Code, the agent kit's own Stop hook, set up with the global rules,
@@ -75,7 +78,7 @@ Give every subagent the context it lacks, check the first unit of each kind of w
 ## 4. Quality loops
 
 - Triage every review finding (fix in place, move to optional depth, or decline with a reason) and integrate fixes
-  where they are first needed, so the work does not grow by additions (the "Reviews must not bloat the work" rule).
+  where they are first needed, so the work does not grow by additions (the "Check your own work, then get it reviewed" and "Integrate changes, never bolt them on" rules).
 - Turn every repeated finding into a tool check (a lint, a scanner pattern, a test), so the next round cannot repeat it.
   The kit's own example: `<kit>/autonomous/tests/autonomy-lines.test.js` keeps every autonomy sentence of the rulebook
   word for word.

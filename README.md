@@ -8,7 +8,7 @@ agents run. Setup installs them into all four tools with two commands, and the k
 
 Read this before you run anything. Setup, on Windows 10 or 11:
 - writes one global rules file for each tool (table under [What you get](#what-you-get));
-- copies three skills into each tool's skills folder; a folder of yours with the same name is backed up first;
+- copies four skills into each tool's skills folder; a folder of yours with the same name is backed up first;
 - registers a Claude Code hook in `~/.claude/settings.json`, if [Node.js](https://nodejs.org/) 22 or later is
   installed (only the kit's own entry changes, and a backup of the file is kept beside it);
 - adds `~/.local/bin` to your user PATH, for the `aisync-inst` command;
@@ -61,7 +61,9 @@ On WSL, macOS or Linux (untested), see [OTHER-PLATFORMS.md](OTHER-PLATFORMS.md).
 | The rules (`GLOBAL_INSTRUCTIONS.md`) | How the agent works with you: plan before acting, say its own opinion, keep working while helper agents run, explain plainly, review without bloating the work. |
 | `explain` skill | Explanations a reader understands on the first read, from a chat answer to a long document. |
 | `create-course` skill | Self-paced courses and study guides with quizzes and exams, as offline HTML. |
+| `review` skill | An independent review before meaningful work is called done, and acting on its findings without bloating the work. |
 | `autonomous` skill and package | For long projects that several agents or sessions work on: a checked work queue, state that survives sessions, and lanes that decide who may edit which files. See [autonomous/README.md](autonomous/README.md). |
+| Lessons log (`lessons/`) | Your agents' memory of mistakes: what went wrong, the fix, and the rule that prevents it. Agents read the matching file before that kind of work and add an entry when they find a mistake. It starts empty; [lessons/README.md](lessons/README.md) has the format. |
 | Claude Code Stop hook | When a session tries to end its turn while its background agents or shells still run, the hook stops it once and lists other work it could do meanwhile. A dev server left running counts too, so each turn then costs one extra pass. To turn it off, set the user environment variable `AGENT_KIT_STOP_HOOK` to `0`. |
 
 The rules ask agents to use the strongest available model for reviews and for writing, which costs more than the
@@ -113,8 +115,8 @@ Do the steps in order: while the background task runs, it puts back whatever you
    (`shell:startup` in the Run box).
 2. Remove the Claude Code hook (it keeps a backup of `settings.json`):
    `node "$env:USERPROFILE\.ai-instructions\hooks\install-claude-hooks.mjs" --uninstall`
-3. Delete the four rules files in the table above, and `explain`, `create-course` and `autonomous` from each tool's
-   skills folder.
+3. Delete the four rules files in the table above, and `explain`, `create-course`, `autonomous` and `review` from
+   each tool's skills folder.
 4. Copy back what you want from `~/.ai-instructions/backups/`: your rules files and skill folders from before the
    kit are there.
 5. Delete `~/.local/bin/aisync-inst.cmd` (and remove `~/.local/bin` from your user PATH if nothing else uses it),

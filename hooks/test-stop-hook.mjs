@@ -24,6 +24,34 @@ const cases = {
   "described agent running -> block": ['{"type":"tool_use","id":"toolu_AAA1","name":"Agent","input":{"description":"Review doc 5","prompt":"x"}}',
     '{"tool_use_id":"toolu_AAA1","content":"agentId: abcdef1234567 (internal"}'],
 };
+// A turn that ends by asking the user something passes, even while an agent runs.
+const A = (content) => JSON.stringify({ type: "assistant", message: { content } });
+const U = (content) => JSON.stringify({ type: "user", message: { content } });
+const launch = L("agentId: abcdef1234567 (internal");
+Object.assign(cases, {
+  "agent running, last text is a question -> pass": [U("do it"), launch, A([{ type: "text", text: "Done.\n\nShall I go on?" }])],
+  "agent running, question in bold -> pass": [U("do it"), launch, A([{ type: "text", text: "**Is this the order you mean?**" }])],
+  "agent running, wrap_up with an ask -> pass": [U("do it"), launch,
+    A([{ type: "tool_use", name: "mcp__ccd_turn__wrap_up", input: { recap: "x", ask: "Go ahead?" } }]), A([{ type: "text", text: "Here is the plan." }])],
+  "agent running, AskUserQuestion -> pass": [U("do it"), launch, A([{ type: "tool_use", name: "AskUserQuestion", input: {} }])],
+  "agent running, last text is a statement -> block": [U("do it"), launch, A([{ type: "text", text: "Why? Because it is done." }])],
+  "question asked in an earlier turn only -> block": [U("do it"), A([{ type: "text", text: "Shall I?" }]), U("yes"), launch,
+    A([{ type: "text", text: "Started." }])],
+  "wrap_up with no ask -> block": [U("do it"), launch, A([{ type: "tool_use", name: "mcp__ccd_turn__wrap_up", input: { recap: "x" } }]),
+    A([{ type: "text", text: "All built." }])],
+});
+// A launch notice counts only in the result of a tool that launches tasks; one printed by a shell command is just text.
+const bashUse = A([{ type: "tool_use", id: "toolu_BSH1", name: "Bash", input: { command: "head test-stop-hook.mjs", description: "Read a file" } }]);
+const bashResult = (text) => U([{ type: "tool_result", tool_use_id: "toolu_BSH1", content: text }]);
+Object.assign(cases, {
+  "agent notice printed by a shell command -> pass": [U("do it"), bashUse, bashResult("const L = agentId: abcdef1234567 (internal")],
+  "background-shell notice printed by an Agent result -> pass": [U("do it"),
+    A([{ type: "tool_use", id: "toolu_AG1", name: "Agent", input: { description: "Explain", prompt: "x" } }]),
+    U([{ type: "tool_result", tool_use_id: "toolu_AG1", content: "the log said: Command running in background with ID: b1x2y3z4" }]),
+    A([{ type: "text", text: "Done." }])],
+  "real background shell launched by Bash -> block": [U("do it"), bashUse,
+    bashResult("Command running in background with ID: b9q8w7e6"), A([{ type: "text", text: "Started." }])],
+});
 const expectText = { "described agent running -> block": "Agent: Review doc 5" };
 // Every block states its rule itself ("instead of idling") and names no rule kept in another file.
 const blockText = "instead of idling", foreignRule = "global rule";
@@ -63,6 +91,26 @@ for (const [name, lines] of Object.entries(cases)) {
   const ok = on.stdout.includes('"decision":"block"');
   if (!ok) bad++;
   console.log(`${ok ? "ok  " : "FAIL"} AGENT_KIT_STOP_HOOK=1 -> block`);
+}
+// The task folder is found by session ID even when its parent folder is not named after the project (on Windows it
+// is a short hash): there, a launch with no output file is not a real task, and one with a fresh output file is.
+{
+  const session = `stophook-session-${process.pid}`;
+  const parent = path.join(os.tmpdir(), "claude", `stophook-hash-${process.pid}`);
+  const tasks = path.join(parent, session, "tasks");
+  fs.mkdirSync(tasks, { recursive: true });
+  const f = path.join(dir, `${session}.jsonl`);
+  fs.writeFileSync(f, [U("do it"), launch, A([{ type: "text", text: "Started." }])].join("\n") + "\n");
+  const without = run(f, false);
+  fs.writeFileSync(path.join(tasks, "abcdef1234567.output"), "working");
+  const withOutput = run(f, false);
+  fs.rmSync(parent, { recursive: true, force: true });
+  for (const [name, got, want] of [["task folder found by session, no output file -> pass", without, "pass"],
+    ["task folder found by session, fresh output file -> block", withOutput, "block"]]) {
+    const ok = got === want;
+    if (!ok) bad++;
+    console.log(`${ok ? "ok  " : "FAIL"} ${name}: got ${got}`);
+  }
 }
 if (process.argv[2]) {
   const t0 = Date.now(); const got = run(process.argv[2], false);

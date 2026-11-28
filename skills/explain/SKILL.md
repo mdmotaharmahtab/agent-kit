@@ -11,8 +11,9 @@ Read the core every time. For a document, also pick its type (section 3) and rea
 ## 1. The core (every explanation, any size)
 
 1. **Answer first.** The first one or two sentences give the point in plain words, before any
-   background. Then say what exists today, what is proposed, and what is only illustrative.
-   *Because* a reader who knows where you are going, and what is real, can place every later detail.
+   background. Then say what exists today, what is proposed, and what is only illustrative; in a
+   status, keep what is done apart from what is in progress, blocked or untested. *Because* a
+   reader who knows where you are going, and what is real, can place every later detail.
 2. **Know the reader.** Before writing, say in one line who reads it, what they already know, and
    what they need to do with it. Write for the least-informed reader it must serve. *Because* most
    bad explanations are written for the author.
@@ -32,13 +33,15 @@ Read the core every time. For a document, also pick its type (section 3) and rea
    that look different are the same idea. When a tool automates work people do, that work is the
    core: show it done by hand before the tool. *Because* the reader needs a frame before the exceptions.
 6. **Explain, do not list.** Every item says what it is for or what goes wrong without it. A list of
-   names is not an explanation. *Because* names give the reader nothing to reason with.
-7. **Plain words, short sentences.** About 20 words, one idea each. No preambles ("note that",
-   "it is worth noting"), no stacked hedges, no jargon hiding a simple idea, no em dashes (use a
-   comma, a colon or a new sentence). *Because* effort spent
+   names is not an explanation, and a count says even less: write the items, not "three options".
+   Describe work concretely (what was built, where, how it was tested), not as an outcome slogan. *Because* names
+   and slogans give the reader nothing to reason with.
+7. **Plain, literal words, short sentences.** About 20 words, one idea each. No preambles ("note
+   that", "it is worth noting"), no stacked hedges, no jargon hiding a simple idea, no figurative
+   headings or labels, no em dashes (use a comma, a colon or a new sentence). *Because* effort spent
    decoding the sentence is effort taken from the idea.
-8. **As short as understanding allows.** Cut anything the reader does not need. Never cut something
-   they do need: if they would ask "but what is that?", it is missing. *Because* length is a cost,
+8. **As short as understanding allows.** Cut anything the reader does not need, including the story
+   of how you worked. Never cut something they do need: if they would ask "but what is that?", it is missing. *Because* length is a cost,
    and a gap is a bigger one.
 9. **Check the order before sending.** Read top to bottom as the reader: every term, example and
    figure label must already have been introduced where it appears. *Because* things moved or
@@ -85,9 +88,11 @@ the same subject shows how each type explains differently.
 1. **Investigate read-only first,** so the plan rests on the real material.
 2. **Plan, and wait for approval.** The plan states the reader line, the type (or types), the running
    example, the outline in that type's spine, and the figures.
-3. **Long documents: write a sample first:** the opening plus one section of each type the document
-   combines (not necessarily the first sections), so every element the document will repeat appears
-   once. Get the user's read on level and format before writing the rest.
+3. **Long documents, and work that follows an example the user gave: show a sample first.** For a
+   long document, the opening plus one section of each type it combines (not necessarily the first
+   sections); for work that follows an example, two or three items. The whole work matches the
+   example's sentence pattern, density and labels, not only its headings. Get the user's read on
+   level and format before writing the rest.
 4. **Write,** following the core and the type's page.
 5. **Check:** the order pass, the consistency pass and the figure check in `references/checks.md`,
    plus the mechanical checker `references/check_explainer.py` (HTML or Markdown).

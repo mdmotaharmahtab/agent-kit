@@ -417,27 +417,32 @@ try {
     # Claude Code hooks (hooks/): registered in ~/.claude/settings.json with the node found here, so a rule that
     # must hold at a specific moment (the Stop hook: no idle stop while background work runs) is enforced by the
     # tool, not by memory. The installer only adds or updates the kit's own entries.
-    $hookInstaller = Join-Path $repoRoot 'hooks\install-claude-hooks.mjs'
-    if (Test-Path -LiteralPath $hookInstaller) {
+    # One installer per line, without commas, so any line can be removed on its own.
+    $hookInstallers = @(
+        @{ Script = 'hooks\install-claude-hooks.mjs'; Tools = 'Claude Code hooks' }
+    ) | Where-Object { Test-Path -LiteralPath (Join-Path $repoRoot $_.Script) }
+    if ($hookInstallers) {
         $nodeExe = $null
         $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
         if ($nodeCmd) { $nodeExe = $nodeCmd.Source }
         elseif (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Programs\nodejs\node.exe')) {
             $nodeExe = Join-Path $env:LOCALAPPDATA 'Programs\nodejs\node.exe'
         }
-        if ($nodeExe) {
+        foreach ($installer in $hookInstallers) {
+            if (-not $nodeExe) {
+                Write-Warning "Node.js not found: $($installer.Tools) were not registered. Install Node.js and run sync.ps1 again."
+                continue
+            }
             # Its messages on stderr must reach the log as warnings, not stop a background pull.
             $hookErrorActionPreference = $ErrorActionPreference
             try {
                 $ErrorActionPreference = 'Continue'
-                & $nodeExe $hookInstaller 2>&1 | ForEach-Object { $_.ToString() }
+                & $nodeExe (Join-Path $repoRoot $installer.Script) 2>&1 | ForEach-Object { $_.ToString() }
                 $hookExitCode = $LASTEXITCODE
             } finally {
                 $ErrorActionPreference = $hookErrorActionPreference
             }
-            if ($hookExitCode -ne 0) { Write-Warning 'Claude Code hooks were not registered (installer failed).' }
-        } else {
-            Write-Warning 'Node.js not found: Claude Code hooks were not registered. Install Node.js and run sync.ps1 again.'
+            if ($hookExitCode -ne 0) { Write-Warning "$($installer.Tools) were not registered (installer failed)." }
         }
     }
 
